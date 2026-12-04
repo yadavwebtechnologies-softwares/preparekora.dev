@@ -8,8 +8,17 @@
     '1:1': { w: 1080, h: 1080 },
     '4:3': { w: 1440, h: 1080 },
     '3:4': { w: 1080, h: 1440 },
-    '16:9': { w: 1920, h: 1080 }
+    '16:9': { w: 1920, h: 1080 },
+    '9:16': { w: 1080, h: 1920 }
   };
+
+  const RATIO_ORDER = ['1:1', '4:3', '3:4', '16:9', '9:16'];
+  const DEFAULT_CAPACITY = 5;
+
+  function getCapacity(cfg, ratio) {
+    const v = cfg?.capacity?.[ratio];
+    return Number.isFinite(v) && v > 0 ? Math.floor(v) : DEFAULT_CAPACITY;
+  }
 
   const ASSAMESE_FONTS = ['Jyotirupa', 'Rangmon'];
   let previewRenderToken = 0;
@@ -113,11 +122,11 @@
       errors.push('Enter at least one Question and Answer pair.');
     }
 
-    if (entries.length > 5) {
-      errors.push('Maximum 5 Question and Answer pairs are allowed per image.');
+    if (entries.length > 100) {
+      errors.push('Maximum 100 Question and Answer pairs are allowed per submission.');
     }
 
-    const questions = entries.slice(0, 5).map(entry => ({
+    const questions = entries.map(entry => ({
       question: entry.question || '',
       answer: entry.answer || ''
     }));
@@ -353,9 +362,13 @@
       <div class="h-badge">${esc(id)}</div>
     </div>`;
 
+    const pageInfo = d.totalPages && d.totalPages > 1
+      ? `${d.pageNum || 1} / ${d.totalPages}`
+      : '1 / 1';
+
     const footer = `<div class="footer">
       <div class="f-left">${esc(bottom)}</div>
-      <div class="f-page">1 / 1</div>
+      <div class="f-page">${esc(pageInfo)}</div>
       <div class="f-qr"></div>
     </div>`;
 
@@ -548,12 +561,30 @@
     const cfg = PKStore.loadCfg();
     const seq = PKStore.loadSeq();
 
+    let previewData = d;
+    let totalPages = 1;
+    let capacityPerImage = 0;
+
+    if (d.type === 'direct' && Array.isArray(d.questions) && d.questions.length > 0) {
+      capacityPerImage = getCapacity(cfg, d.ratio);
+      totalPages = Math.ceil(d.questions.length / capacityPerImage);
+
+      if (totalPages > 1) {
+        previewData = {
+          ...d,
+          questions: d.questions.slice(0, capacityPerImage),
+          totalPages,
+          pageNum: 1
+        };
+      }
+    }
+
     const nextId = d.subjectCode
       ? PKStore.peekNextId(cfg, seq, d.subjectCode)
       : `${cfg.idSettings.prefix}/.../--/--`;
 
     const vp = $('posterViewport');
-    vp.innerHTML = buildPosterHTML(d, nextId);
+    vp.innerHTML = buildPosterHTML(previewData, nextId);
 
     const poster = vp.querySelector('.poster');
 
@@ -598,6 +629,12 @@
             'error'
           );
           downloadBtn.disabled = true;
+        } else if (totalPages > 1) {
+          setStatus(
+            `Ready. ${totalPages} images will be generated (${d.questions.length} pairs, ${capacityPerImage} per image).`,
+            'success'
+          );
+          downloadBtn.disabled = false;
         } else {
           setStatus('Ready to generate.', 'success');
           downloadBtn.disabled = false;
@@ -625,75 +662,100 @@
     const cfg = PKStore.loadCfg();
     const fontName = getAssameseFont(cfg);
 
-    let off = null;
-
     try {
       if (d.language === 'as') {
         const fontLoaded = await waitForAssameseFont(fontName);
-
         if (!fontLoaded) {
           console.warn(`Custom font ${fontName} was not detected. Check fonts/${fontName}.ttf.`);
         }
       }
 
-      const seq = PKStore.loadSeq();
-      const provisionalId = PKStore.peekNextId(cfg, seq, d.subjectCode);
+      // Build chunks
+      let chunks;
+      let capacityPerImage = 1;
 
-      off = document.createElement('div');
-      off.style.cssText = 'position:fixed;left:-99999px;top:0;pointer-events:none';
-      off.innerHTML = buildPosterHTML(d, provisionalId);
-
-      const poster = off.querySelector('.poster');
-
-      applyDimsAndTypo(poster);
-      renderQR(poster.querySelector('.f-qr'), cfg.branding.qrUrl);
-
-      document.body.appendChild(off);
-
-      await document.fonts.ready;
-      await new Promise(resolve => setTimeout(resolve, 250));
-
-      const fits = fitPoster(poster);
-
-      if (!fits) {
-        alert('The content does not fit safely. Shorten the text or select another aspect ratio. No ID has been reserved.');
-        return;
+      if (d.type === 'direct' && Array.isArray(d.questions) && d.questions.length > 0) {
+        capacityPerImage = getCapacity(cfg, d.ratio);
+        chunks = [];
+        for (let i = 0; i < d.questions.length; i += capacityPerImage) {
+          chunks.push(d.questions.slice(i, i + capacityPerImage));
+        }
+      } else {
+        chunks = [null];
       }
 
-      const entry = PKStore.reserveId(
-        cfg,
-        seq,
-        d.subjectCode,
-        d.subjectName
-      );
+      const totalPages = chunks.length;
+      let processed = 0;
 
-      poster.querySelector('.h-badge').textContent = entry.id;
+      for (let idx = 0; idx < totalPages; idx++) {
+        const chunk = chunks[idx];
+        const chunkData = chunk
+          ? { ...d, questions: chunk, totalPages, pageNum: idx + 1 }
+          : { ...d, totalPages, pageNum: 1 };
 
-      const canvas = await global.html2canvas(poster, {
-        scale: 2,
-        backgroundColor: '#fafbfc',
-        useCORS: true,
-        logging: false
-      });
+        // Fit-check probe (does not reserve ID)
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;left:-99999px;top:0;pointer-events:none';
+        probe.innerHTML = buildPosterHTML(chunkData, 'PROVISIONAL');
+        const probePoster = probe.querySelector('.poster');
+        applyDimsAndTypo(probePoster);
+        renderQR(probePoster.querySelector('.f-qr'), cfg.branding.qrUrl);
+        document.body.appendChild(probe);
 
-      const url = canvas.toDataURL('image/png');
-      const a = document.createElement('a');
+        await document.fonts.ready;
+        await new Promise(resolve => setTimeout(resolve, 150));
 
-      a.href = url;
-      a.download = entry.id.replace(/\//g, '-') + '.png';
+        const fits = fitPoster(probePoster);
+        probe.remove();
 
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+        if (!fits) {
+          alert(`Image ${idx + 1} of ${totalPages} does not fit. ${processed} image(s) already downloaded. Shorten the text or select another aspect ratio.`);
+          break;
+        }
 
-      setTimeout(() => {
-        renderPreview();
-      }, 250);
+        // Reserve the next sequential ID (advances seq each call)
+        const seq = PKStore.loadSeq();
+        const entry = PKStore.reserveId(cfg, seq, d.subjectCode, d.subjectName);
+
+        // Render final with real ID
+        const off = document.createElement('div');
+        off.style.cssText = 'position:fixed;left:-99999px;top:0;pointer-events:none';
+        off.innerHTML = buildPosterHTML(chunkData, entry.id);
+        const poster = off.querySelector('.poster');
+        applyDimsAndTypo(poster);
+        renderQR(poster.querySelector('.f-qr'), cfg.branding.qrUrl);
+        document.body.appendChild(off);
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+        fitPoster(poster);
+
+        const canvas = await global.html2canvas(poster, {
+          scale: 2,
+          backgroundColor: '#fafbfc',
+          useCORS: true,
+          logging: false
+        });
+
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = entry.id.replace(/\//g, '-') + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        off.remove();
+        processed++;
+
+        if (idx < totalPages - 1) {
+          await new Promise(resolve => setTimeout(resolve, 400));
+        }
+      }
+
+      setTimeout(() => renderPreview(), 250);
 
     } catch (error) {
       alert('Download failed: ' + (error.message || error));
-    } finally {
-      if (off) off.remove();
     }
   }
 
@@ -737,6 +799,11 @@
     $('fsOption').value = cfg.typography.optionSize;
     $('fsAnswer').value = cfg.typography.answerSize;
     $('fsExplanation').value = cfg.typography.explanationSize;
+
+    RATIO_ORDER.forEach(r => {
+      const el = $('cap' + r.replace(':', ''));
+      if (el) el.value = getCapacity(cfg, r);
+    });
 
     if ($('setAssameseFont')) {
       $('setAssameseFont').value = getAssameseFont(cfg);
@@ -973,6 +1040,21 @@
       $(id).addEventListener('change', () => {
         const c = PKStore.loadCfg();
         tyFields[id](c, $(id).value);
+        PKStore.saveCfg(c);
+        renderPreview();
+      });
+    });
+
+    RATIO_ORDER.forEach(r => {
+      const el = $('cap' + r.replace(':', ''));
+      if (!el) return;
+      el.addEventListener('change', () => {
+        const c = PKStore.loadCfg();
+        c.capacity = c.capacity || {};
+        const n = Number(el.value);
+        c.capacity[r] = Number.isFinite(n) && n > 0
+          ? Math.floor(n)
+          : DEFAULT_CAPACITY;
         PKStore.saveCfg(c);
         renderPreview();
       });

@@ -1,9 +1,8 @@
-
 (function (global) {
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const state = { questionType: 'direct', ratio: '4:3' };
+  const state = { questionType: 'direct', ratio: '4:3', language: 'en' };
 
   const RATIO_DIMS = {
     '1:1': { w: 1080, h: 1080 },
@@ -48,26 +47,7 @@
     }
   }
 
-  // ===== FIXED INPUT FORMAT PARSER =====
-
-  function splitBilingual(raw, label, errors) {
-    const value = String(raw || '').trim();
-    const splitAt = value.lastIndexOf(' (');
-
-    if (splitAt <= 0 || !value.endsWith(')')) {
-      errors.push(`${label}: Use English text (Assamese text).`);
-      return { english: value, assamese: '' };
-    }
-
-    const english = value.slice(0, splitAt).trim();
-    const assamese = value.slice(splitAt + 2, -1).trim();
-
-    if (!english || !assamese) {
-      errors.push(`${label}: Both English and Assamese text are required.`);
-    }
-
-    return { english, assamese };
-  }
+  // ===== SINGLE-LANGUAGE INPUT PARSERS =====
 
   function parseDirectBatch(raw) {
     const errors = [];
@@ -137,26 +117,10 @@
       errors.push('Maximum 5 Question and Answer pairs are allowed per image.');
     }
 
-    const questions = entries.slice(0, 5).map((entry, index) => {
-      const q = splitBilingual(
-        entry.question,
-        `Question ${index + 1}`,
-        errors
-      );
-
-      const a = splitBilingual(
-        entry.answer,
-        `Answer ${index + 1}`,
-        errors
-      );
-
-      return {
-        question: q.english,
-        questionAs: q.assamese,
-        answer: a.english,
-        answerAs: a.assamese
-      };
-    });
+    const questions = entries.slice(0, 5).map(entry => ({
+      question: entry.question || '',
+      answer: entry.answer || ''
+    }));
 
     return { questions, errors };
   }
@@ -214,24 +178,9 @@
       }
     });
 
-    const question = splitBilingual(
-      fields.question,
-      'Question',
-      errors
-    );
-
     const options = {};
-    const optionsAs = {};
-
     ['A', 'B', 'C', 'D'].forEach(letter => {
-      const parsed = splitBilingual(
-        fields['option' + letter],
-        `Option ${letter}`,
-        errors
-      );
-
-      options[letter] = parsed.english;
-      optionsAs[letter] = parsed.assamese;
+      options[letter] = fields['option' + letter] || '';
     });
 
     const correctMatch = String(fields.correct || '')
@@ -244,20 +193,11 @@
       errors.push('Correct must be A, B, C or D.');
     }
 
-    const explanation = splitBilingual(
-      fields.explanation,
-      'Explanation',
-      errors
-    );
-
     return {
-      question: question.english,
-      questionAs: question.assamese,
+      question: fields.question || '',
       options,
-      optionsAs,
       correct,
-      explanation: explanation.english,
-      explanationAs: explanation.assamese,
+      explanation: fields.explanation || '',
       errors
     };
   }
@@ -308,15 +248,14 @@
 
     const base = {
       type: state.questionType,
+      language: state.language,
       subjectCode: code,
       subjectName: subj ? subj.name : '',
       ratio: state.ratio
     };
 
-    // New structured Direct Answer input.
-    if (state.questionType === 'direct' && $('inpDirectBatch')) {
+    if (state.questionType === 'direct') {
       const parsed = parseDirectBatch($('inpDirectBatch').value);
-
       return {
         ...base,
         questions: parsed.questions,
@@ -324,48 +263,13 @@
       };
     }
 
-    // New structured MCQ input.
-    if (state.questionType === 'options' && $('inpMcqStructured')) {
-      const parsed = parseMcqInput($('inpMcqStructured').value);
-      const { errors, ...questionData } = parsed;
-
-      return {
-        ...base,
-        ...questionData,
-        parseErrors: errors
-      };
-    }
-
-    // Backward compatibility with the existing individual input fields.
-    if (state.questionType === 'direct') {
-      return {
-        ...base,
-        question: $('inpQuestion').value.trim(),
-        questionAs: $('inpQuestionAs').value.trim(),
-        answer: $('inpAnswer').value.trim(),
-        answerAs: $('inpAnswerAs').value.trim()
-      };
-    }
+    const parsed = parseMcqInput($('inpMcqStructured').value);
+    const { errors, ...questionData } = parsed;
 
     return {
       ...base,
-      question: $('inpQuestion').value.trim(),
-      questionAs: $('inpQuestionAs').value.trim(),
-      options: {
-        A: $('inpOptA').value.trim(),
-        B: $('inpOptB').value.trim(),
-        C: $('inpOptC').value.trim(),
-        D: $('inpOptD').value.trim()
-      },
-      optionsAs: {
-        A: $('inpOptAAs').value.trim(),
-        B: $('inpOptBAs').value.trim(),
-        C: $('inpOptCAs').value.trim(),
-        D: $('inpOptDAs').value.trim()
-      },
-      correct: $('inpCorrect').value,
-      explanation: $('inpExplanation').value.trim(),
-      explanationAs: $('inpExplanationAs').value.trim()
+      ...questionData,
+      parseErrors: errors
     };
   }
 
@@ -375,60 +279,52 @@
     const errors = [];
 
     if (!d.subjectCode) errors.push('Select a subject.');
-
-    if (d.parseErrors?.length) {
-      errors.push(...d.parseErrors);
-    }
+    if (d.parseErrors?.length) errors.push(...d.parseErrors);
 
     if (d.type === 'direct') {
-      if (Array.isArray(d.questions)) {
-        if (!d.questions.length) {
-          errors.push('Enter at least one Question and Answer pair.');
-        }
-
-        d.questions.forEach((q, index) => {
-          if (!q.question || !q.questionAs) {
-            errors.push(`Question ${index + 1}: English and Assamese are required.`);
-          }
-          if (!q.answer || !q.answerAs) {
-            errors.push(`Answer ${index + 1}: English and Assamese are required.`);
-          }
-        });
+      if (!d.questions?.length) {
+        errors.push('Enter at least one Question and Answer pair.');
       } else {
-        if (!d.question) errors.push('Question is required.');
-        if (!d.answer) errors.push('Direct answer is required.');
+        d.questions.forEach((q, index) => {
+          if (!q.question) errors.push(`Question ${index + 1} is required.`);
+          if (!q.answer) errors.push(`Answer ${index + 1} is required.`);
+        });
       }
     } else {
-      if (!d.question || !d.questionAs) {
-        errors.push('Question requires both English and Assamese.');
-      }
+      if (!d.question) errors.push('Question is required.');
 
       ['A', 'B', 'C', 'D'].forEach(letter => {
-        if (!d.options?.[letter] || !d.optionsAs?.[letter]) {
-          errors.push(`Option ${letter} requires English and Assamese.`);
-        }
+        if (!d.options?.[letter]) errors.push(`Option ${letter} is required.`);
       });
 
       if (!d.correct) errors.push('Select the correct answer.');
-      if (!d.explanation || !d.explanationAs) {
-        errors.push('Explanation requires both English and Assamese.');
-      }
+      if (!d.explanation) errors.push('Explanation is required.');
     }
 
     return [...new Set(errors)];
   }
 
-  // ===== QUESTION TYPE AND RATIO =====
+  // ===== QUESTION TYPE, LANGUAGE AND RATIO =====
 
   function setType(t) {
     state.questionType = t;
 
-    document.querySelectorAll('.seg-btn').forEach(b =>
+    document.querySelectorAll('.seg-btn[data-type]').forEach(b =>
       b.classList.toggle('active', b.dataset.type === t)
     );
 
     $('directFields').hidden = t !== 'direct';
     $('optionsFields').hidden = t !== 'options';
+
+    renderPreview();
+  }
+
+  function setLanguage(lang) {
+    state.language = (lang === 'as') ? 'as' : 'en';
+
+    document.querySelectorAll('.seg-btn[data-lang]').forEach(b =>
+      b.classList.toggle('active', b.dataset.lang === state.language)
+    );
 
     renderPreview();
   }
@@ -468,22 +364,9 @@
     if (d.type === 'direct') {
       const questions = Array.isArray(d.questions)
         ? d.questions
-        : [{
-            question: d.question,
-            questionAs: d.questionAs,
-            answer: d.answer,
-            answerAs: d.answerAs
-          }];
+        : [{ question: d.question, answer: d.answer }];
 
       const items = questions.map((q, index) => {
-        const qAs = q.questionAs
-          ? ` <span class="as-inline">(${esc(q.questionAs)})</span>`
-          : '';
-
-        const aAs = q.answerAs
-          ? ` <span class="as-inline">(${esc(q.answerAs)})</span>`
-          : '';
-
         const separator = index
           ? 'style="border-top:1px solid var(--line);"'
           : '';
@@ -491,11 +374,11 @@
         return `<div class="item" ${separator}>
           <div class="row">
             <div class="marker">Q</div>
-            <div class="text">${esc(q.question)}${qAs}</div>
+            <div class="text">${esc(q.question)}</div>
           </div>
           <div class="row">
             <div class="marker">Ans</div>
-            <div class="ans-text">${esc(q.answer)}${aAs}</div>
+            <div class="ans-text">${esc(q.answer)}</div>
           </div>
         </div>`;
       }).join('');
@@ -503,30 +386,16 @@
       body = `<div class="list">${items}</div>`;
 
     } else {
-      const opt = L => {
-        const as = d.optionsAs[L]
-          ? ` <span class="as-inline">(${esc(d.optionsAs[L])})</span>`
-          : '';
-
-        return `<div class="opt${d.correct === L ? ' correct' : ''}">
-          <div class="key">${L}</div>
-          <div>${esc(d.options[L])}${as}</div>
-        </div>`;
-      };
-
-      const qAs = d.questionAs
-        ? ` <span class="as-inline">(${esc(d.questionAs)})</span>`
-        : '';
-
-      const expAs = d.explanationAs
-        ? `<div class="divider"></div><div class="exp-as">${esc(d.explanationAs)}</div>`
-        : '';
+      const opt = L => `<div class="opt${d.correct === L ? ' correct' : ''}">
+        <div class="key">${L}</div>
+        <div>${esc(d.options[L])}</div>
+      </div>`;
 
       body = `<div class="list">
         <div class="item">
           <div class="q-row">
             <div class="marker">Q</div>
-            <div class="q-text">${esc(d.question)}${qAs}</div>
+            <div class="q-text">${esc(d.question)}</div>
           </div>
           <div class="options-grid">
             ${opt('A')}${opt('B')}${opt('C')}${opt('D')}
@@ -534,13 +403,14 @@
           <div class="explanation">
             <div class="exp-label">Explanation</div>
             <div class="exp-text">${esc(d.explanation)}</div>
-            ${expAs}
           </div>
         </div>
       </div>`;
     }
 
-    return `<div class="poster" data-type="${d.type}" data-ratio="${d.ratio}">
+    const langAttr = d.language === 'as' ? ' data-lang="as"' : ' data-lang="en"';
+
+    return `<div class="poster"${langAttr} data-type="${d.type}" data-ratio="${d.ratio}">
       ${header}${body}${footer}
     </div>`;
   }
@@ -593,7 +463,6 @@
       p.style.setProperty('--fs-o', (base.o * scale) + 'px');
       p.style.setProperty('--fs-e', (base.e * scale) + 'px');
 
-      // Compact vertical spacing only for multiple Direct Answer items.
       if (isDirectBatch) {
         const itemGap = Math.max(7, 16 * scale);
         const listMargin = Math.max(10, 28 * scale);
@@ -704,10 +573,14 @@
       setStatus('Preparing preview...', '');
     }
 
-    waitForAssameseFont(getAssameseFont(cfg)).then(fontLoaded => {
+    const fontPromise = d.language === 'as'
+      ? waitForAssameseFont(getAssameseFont(cfg))
+      : Promise.resolve(true);
+
+    fontPromise.then(fontLoaded => {
       if (token !== previewRenderToken || !poster.isConnected) return;
 
-      if (!fontLoaded) {
+      if (!fontLoaded && d.language === 'as') {
         console.warn('Selected Assamese font is not registered. Check the local font files and CSS.');
       }
 
@@ -755,10 +628,12 @@
     let off = null;
 
     try {
-      const fontLoaded = await waitForAssameseFont(fontName);
+      if (d.language === 'as') {
+        const fontLoaded = await waitForAssameseFont(fontName);
 
-      if (!fontLoaded) {
-        console.warn(`Custom font ${fontName} was not detected. Check fonts/${fontName}.ttf.`);
+        if (!fontLoaded) {
+          console.warn(`Custom font ${fontName} was not detected. Check fonts/${fontName}.ttf.`);
+        }
       }
 
       const seq = PKStore.loadSeq();
@@ -785,7 +660,6 @@
         return;
       }
 
-      // Reserve the ID only after validation and fitting succeed.
       const entry = PKStore.reserveId(
         cfg,
         seq,
@@ -1137,8 +1011,12 @@
       t.addEventListener('click', () => switchTab(t.dataset.tab))
     );
 
-    document.querySelectorAll('.seg-btn').forEach(b =>
+    document.querySelectorAll('.seg-btn[data-type]').forEach(b =>
       b.addEventListener('click', () => setType(b.dataset.type))
+    );
+
+    document.querySelectorAll('.seg-btn[data-lang]').forEach(b =>
+      b.addEventListener('click', () => setLanguage(b.dataset.lang))
     );
 
     document.querySelectorAll('.ratio-btn').forEach(b =>
@@ -1146,27 +1024,9 @@
     );
 
     const inputIds = [
-      // New structured input fields.
-      'inpDirectBatch',
-      'inpMcqStructured',
-
-      // Legacy fields remain supported until index.html is updated.
       'inpSubject',
-      'inpQuestion',
-      'inpQuestionAs',
-      'inpAnswer',
-      'inpAnswerAs',
-      'inpOptA',
-      'inpOptAAs',
-      'inpOptB',
-      'inpOptBAs',
-      'inpOptC',
-      'inpOptCAs',
-      'inpOptD',
-      'inpOptDAs',
-      'inpCorrect',
-      'inpExplanation',
-      'inpExplanationAs'
+      'inpDirectBatch',
+      'inpMcqStructured'
     ];
 
     inputIds.forEach(id => {

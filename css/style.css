@@ -240,3 +240,13 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;font-family:inher
   opacity: 1;
   font-weight: 600;
 }
+
+/* Assamese-only mode: content text uses the selected Assamese font */
+.poster[data-lang="as"] .text,
+.poster[data-lang="as"] .ans-text,
+.poster[data-lang="as"] .q-text,
+.poster[data-lang="as"] .h-subject,
+.poster[data-lang="as"] .opt > div:last-child,
+.poster[data-lang="as"] .exp-text {
+  font-family: var(--font-as);
+}

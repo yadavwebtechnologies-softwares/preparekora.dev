@@ -165,7 +165,7 @@
               <label for="inpDirectBatch">Questions & Answers *</label>
 
               <p class="field-help">
-                Enter up to 5 question-answer pairs in the selected language.
+                Enter question-answer pairs in the selected language.
                 Use <code>Q:</code> for each new question and <code>Ans:</code>
                 for its answer.
               </p>
@@ -188,7 +188,7 @@ Repeat the same Q and Ans structure for up to 5 questions."
               ></textarea>
 
               <small class="field-help">
-                Maximum 5 pairs per image.
+                Pairs exceeding the selected ratio's capacity are split into multiple images automatically.
               </small>
             </div>
 
@@ -254,6 +254,11 @@ Explanation: Explanation with the logic"
               <button class="ratio-btn" data-ratio="16:9" type="button">
                 <span class="ratio-label">16:9</span>
                 <span class="ratio-dim">1920 × 1080</span>
+              </button>
+
+              <button class="ratio-btn" data-ratio="9:16" type="button">
+                <span class="ratio-label">9:16</span>
+                <span class="ratio-dim">1080 × 1920</span>
               </button>
 
             </div>
@@ -416,6 +421,38 @@ Explanation: Explanation with the logic"
             <div class="form-group">
               <label for="fsExplanation">Explanation size</label>
               <input id="fsExplanation" class="input" type="number" min="10" max="40">
+            </div>
+          </div>
+        </div>
+
+        <!-- QUESTION CAPACITY PER RATIO -->
+        <div class="settings-card">
+          <h3>Question capacity per image</h3>
+          <p class="settings-help">
+            Maximum Question–Answer pairs per image, per aspect ratio.
+            Bulk input exceeding this limit is split into multiple images automatically.
+          </p>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="cap11">1:1 capacity</label>
+              <input id="cap11" class="input" type="number" min="1" max="50">
+            </div>
+            <div class="form-group">
+              <label for="cap43">4:3 capacity</label>
+              <input id="cap43" class="input" type="number" min="1" max="50">
+            </div>
+            <div class="form-group">
+              <label for="cap34">3:4 capacity</label>
+              <input id="cap34" class="input" type="number" min="1" max="50">
+            </div>
+            <div class="form-group">
+              <label for="cap169">16:9 capacity</label>
+              <input id="cap169" class="input" type="number" min="1" max="50">
+            </div>
+            <div class="form-group">
+              <label for="cap916">9:16 capacity</label>
+              <input id="cap916" class="input" type="number" min="1" max="50">
             </div>
           </div>
         </div>

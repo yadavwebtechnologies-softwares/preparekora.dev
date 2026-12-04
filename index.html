@@ -25,9 +25,10 @@
       <h1>Create clean, professional question images for exams and study material.</h1>
 
       <p class="intro-lead">
-        PrepareKora Workspace is an offline-first authoring tool for preparing bilingual
-        examination visuals. Compose direct-answer and four-option questions with clear
-        explanations, live-preview each layout, and export ready-to-publish images.
+        PrepareKora Workspace is an offline-first authoring tool for preparing
+        English-only and Assamese-only examination visuals. Compose direct-answer
+        and four-option questions with clear explanations, live-preview each layout,
+        and export ready-to-publish images.
       </p>
 
       <div class="intro-features">
@@ -120,7 +121,7 @@
 
           <div class="form-header">
             <h2>New question</h2>
-            <p>Enter questions using the fixed bilingual input format.</p>
+            <p>Choose a language, then enter questions in the required format.</p>
           </div>
 
           <!-- SUBJECT -->
@@ -144,16 +145,29 @@
             </div>
           </div>
 
+          <!-- LANGUAGE MODE -->
+          <div class="form-group">
+            <label>Language *</label>
+            <div class="segmented" role="group">
+              <button class="seg-btn lang-btn active" data-lang="en" type="button">
+                English Only
+              </button>
+              <button class="seg-btn lang-btn" data-lang="as" type="button">
+                Assamese Only
+              </button>
+            </div>
+          </div>
+
           <!-- DIRECT ANSWER STRUCTURED INPUT -->
           <div id="directFields">
 
             <div class="form-group">
-              <label for="inpDirectBatch">Questions & Answers (English + Assamese) *</label>
+              <label for="inpDirectBatch">Questions & Answers *</label>
 
               <p class="field-help">
-                Enter up to 5 question-answer pairs in the specified format.
-                Every English question and answer must be followed by its Assamese
-                translation inside parentheses.
+                Enter up to 5 question-answer pairs in the selected language.
+                Use <code>Q:</code> for each new question and <code>Ans:</code>
+                for its answer.
               </p>
 
               <textarea
@@ -161,20 +175,19 @@
                 class="input"
                 rows="16"
                 spellcheck="false"
-                placeholder="Q: English question (Assamese question)
-Ans: English answer (Assamese answer)
+                placeholder="Q: Question
+Ans: Answer
 
-Q: English question (Assamese question)
-Ans: English answer (Assamese answer)
+Q: Question
+Ans: Answer
 
-Q: English question (Assamese question)
-Ans: English answer (Assamese answer)
+Q: Question
+Ans: Answer
 
 Repeat the same Q and Ans structure for up to 5 questions."
               ></textarea>
 
               <small class="field-help">
-                Use Q: for each new question and Ans: for its answer.
                 Maximum 5 pairs per image.
               </small>
             </div>
@@ -185,12 +198,11 @@ Repeat the same Q and Ans structure for up to 5 questions."
           <div id="optionsFields" hidden>
 
             <div class="form-group">
-              <label for="inpMcqStructured">Question, Options & Explanation (English + Assamese) *</label>
+              <label for="inpMcqStructured">Question, Options & Explanation *</label>
 
               <p class="field-help">
-                Enter one complete MCQ using the fixed structure below.
-                Assamese translation is mandatory for the question, all four options
-                and the explanation.
+                Enter one complete MCQ in the selected language using the
+                fixed structure below.
               </p>
 
               <textarea
@@ -198,16 +210,16 @@ Repeat the same Q and Ans structure for up to 5 questions."
                 class="input"
                 rows="20"
                 spellcheck="false"
-                placeholder="Q: English question (Assamese question)
+                placeholder="Q: Question
 
-A: English option A (Assamese option A)
-B: English option B (Assamese option B)
-C: English option C (Assamese option C)
-D: English option D (Assamese option D)
+A: Option A
+B: Option B
+C: Option C
+D: Option D
 
 Correct: B
 
-Explanation: English explanation (Assamese explanation)"
+Explanation: Explanation with the logic"
               ></textarea>
 
               <small class="field-help">

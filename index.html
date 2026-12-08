@@ -70,21 +70,58 @@
   <div class="gate-wrap">
     <button id="gateBack" class="gate-back" type="button">← Back</button>
 
-    <div class="gate-card">
-      <div class="gate-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
+    <div id="workspace-pin-panel" class="gate-card workspace-pin-panel">
+      <div class="gate-panel-heading">
+        <div class="gate-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div class="gate-panel-text">
+          <h2 class="gate-title">Workspace Locked</h2>
+          <p class="gate-sub">Enter your numeric access PIN.</p>
+        </div>
       </div>
 
-      <h2 class="gate-title">Enter workspace password</h2>
-      <p class="gate-sub">Use the keypad below. Your keyboard will not open.</p>
+      <label class="pin-display-field" for="workspace-pin-input">
+        <span>Workspace PIN</span>
+        <input
+          id="workspace-pin-input"
+          class="input"
+          type="password"
+          inputmode="none"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          maxlength="12"
+          readonly
+          aria-label="Workspace PIN"
+          placeholder="Enter PIN using the keypad"
+        >
+      </label>
 
-      <div class="pin-display" id="pinDisplay" aria-live="polite"></div>
-      <div class="keypad" id="keypad"></div>
+      <div id="workspace-pin-keypad" class="workspace-pin-keypad" aria-label="Numeric keypad">
+        <button type="button" data-pin-key="1">1</button>
+        <button type="button" data-pin-key="2">2</button>
+        <button type="button" data-pin-key="3">3</button>
+        <button type="button" data-pin-key="4">4</button>
+        <button type="button" data-pin-key="5">5</button>
+        <button type="button" data-pin-key="6">6</button>
+        <button type="button" data-pin-key="7">7</button>
+        <button type="button" data-pin-key="8">8</button>
+        <button type="button" data-pin-key="9">9</button>
+        <button type="button" id="workspace-pin-clear" class="keypad-action">Clear</button>
+        <button type="button" data-pin-key="0">0</button>
+        <button type="button" id="workspace-pin-backspace" class="keypad-action" aria-label="Delete last digit">Delete</button>
+      </div>
 
-      <p class="gate-msg" id="gateMsg" aria-live="assertive"></p>
+      <button id="workspace-pin-submit" class="btn-primary btn-full" type="button">
+        Continue
+      </button>
+
+      <p id="workspace-pin-message" class="gate-msg" role="status" aria-live="polite"></p>
+      <p id="workspace-pin-lockout" class="gate-msg" role="status" aria-live="polite" hidden></p>
       <p class="gate-hint">Wrong password? Ask the administrator to reset it from Settings.</p>
     </div>
   </div>

@@ -799,6 +799,8 @@
     $('fsOption').value = cfg.typography.optionSize;
     $('fsAnswer').value = cfg.typography.answerSize;
     $('fsExplanation').value = cfg.typography.explanationSize;
+    $('fsBrand').value = cfg.typography.brandSize || 26;
+    $('fsSubject').value = cfg.typography.subjectSize || 20;
 
     RATIO_ORDER.forEach(r => {
       const el = $('cap' + r.replace(':', ''));
@@ -1029,11 +1031,18 @@
       });
     });
 
+    const sizeVal = (v, fb) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 6 ? n : fb;
+    };
+
     const tyFields = {
-      fsQuestion: (c, v) => c.typography.questionSize = clamp(Number(v), 12, 60, 24),
-      fsOption: (c, v) => c.typography.optionSize = clamp(Number(v), 10, 40, 20),
-      fsAnswer: (c, v) => c.typography.answerSize = clamp(Number(v), 12, 48, 24),
-      fsExplanation: (c, v) => c.typography.explanationSize = clamp(Number(v), 10, 40, 20)
+      fsQuestion: (c, v) => c.typography.questionSize = sizeVal(v, 24),
+      fsOption: (c, v) => c.typography.optionSize = sizeVal(v, 20),
+      fsAnswer: (c, v) => c.typography.answerSize = sizeVal(v, 24),
+      fsExplanation: (c, v) => c.typography.explanationSize = sizeVal(v, 20),
+      fsBrand: (c, v) => c.typography.brandSize = sizeVal(v, 26),
+      fsSubject: (c, v) => c.typography.subjectSize = sizeVal(v, 20)
     };
 
     Object.keys(tyFields).forEach(id => {

@@ -448,6 +448,24 @@
       '--font-as',
       `"${getAssameseFont(c)}", sans-serif`
     );
+
+    const align = (c.typography && c.typography.textAlign) || 'left';
+    if (align === 'justify' || align === 'center' || align === 'right') {
+      p.setAttribute('data-align', align);
+    } else {
+      p.removeAttribute('data-align');
+    }
+
+    const colors = (c.typography && c.typography.colors) || {};
+    const setColor = (varName, val) => {
+      if (val) p.style.setProperty(varName, val);
+      else p.style.removeProperty(varName);
+    };
+    setColor('--color-q', colors.question);
+    setColor('--color-a', colors.answer);
+    setColor('--color-o', colors.option);
+    setColor('--color-e', colors.explanation);
+    setColor('--color-support', colors.support);
   }
 
   // ===== DYNAMIC CONTENT FITTING =====
@@ -802,6 +820,17 @@
     $('fsBrand').value = cfg.typography.brandSize || 26;
     $('fsSubject').value = cfg.typography.subjectSize || 20;
 
+    if ($('setTextAlign')) {
+      $('setTextAlign').value = cfg.typography.textAlign || 'left';
+    }
+
+    const colors = cfg.typography.colors || {};
+    if ($('colorQuestion'))    $('colorQuestion').value    = colors.question    || '#0f172a';
+    if ($('colorAnswer'))      $('colorAnswer').value      = colors.answer      || '#0f172a';
+    if ($('colorOption'))      $('colorOption').value      = colors.option      || '#334155';
+    if ($('colorExplanation')) $('colorExplanation').value = colors.explanation || '#334155';
+    if ($('colorSupport'))     $('colorSupport').value     = colors.support     || '#64748b';
+
     RATIO_ORDER.forEach(r => {
       const el = $('cap' + r.replace(':', ''));
       if (el) el.value = getCapacity(cfg, r);
@@ -1068,6 +1097,60 @@
         renderPreview();
       });
     });
+
+    // ---- TEXT ALIGNMENT ----
+    const alignSelect = $('setTextAlign');
+    if (alignSelect) {
+      alignSelect.addEventListener('change', () => {
+        const c = PKStore.loadCfg();
+        c.typography.textAlign = alignSelect.value;
+        PKStore.saveCfg(c);
+        renderPreview();
+      });
+    }
+
+    const resetAlign = $('resetAlign');
+    if (resetAlign) {
+      resetAlign.addEventListener('click', () => {
+        const c = PKStore.loadCfg();
+        delete c.typography.textAlign;
+        PKStore.saveCfg(c);
+        renderSettings();
+        renderPreview();
+      });
+    }
+
+    // ---- TEXT COLOURS ----
+    const colorFields = {
+      colorQuestion: 'question',
+      colorAnswer: 'answer',
+      colorOption: 'option',
+      colorExplanation: 'explanation',
+      colorSupport: 'support'
+    };
+
+    Object.keys(colorFields).forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const c = PKStore.loadCfg();
+        c.typography.colors = c.typography.colors || {};
+        c.typography.colors[colorFields[id]] = el.value;
+        PKStore.saveCfg(c);
+        renderPreview();
+      });
+    });
+
+    const resetColors = $('resetColors');
+    if (resetColors) {
+      resetColors.addEventListener('click', () => {
+        const c = PKStore.loadCfg();
+        delete c.typography.colors;
+        PKStore.saveCfg(c);
+        renderSettings();
+        renderPreview();
+      });
+    }
 
     const brFields = {
       setTopBrand: (c, v) => c.branding.topBrand = v,

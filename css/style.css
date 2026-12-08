@@ -259,6 +259,31 @@ input[type="color"].color-picker {
   background: var(--surface);
 }
 
+/* Text alignment override (applied via inline style on .poster) */
+.poster[data-align="justify"] .text,
+.poster[data-align="justify"] .ans-text,
+.poster[data-align="justify"] .q-text,
+.poster[data-align="justify"] .opt > div:last-child,
+.poster[data-align="justify"] .exp-text {
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+}
+.poster[data-align="center"] .text,
+.poster[data-align="center"] .ans-text,
+.poster[data-align="center"] .q-text,
+.poster[data-align="center"] .opt > div:last-child,
+.poster[data-align="center"] .exp-text {
+  text-align: center;
+}
+.poster[data-align="right"] .text,
+.poster[data-align="right"] .ans-text,
+.poster[data-align="right"] .q-text,
+.poster[data-align="right"] .opt > div:last-child,
+.poster[data-align="right"] .exp-text {
+  text-align: right;
+}
+
 /* ===== LOGIN PIN — RESPONSIVE ===== */
 @media (max-width:380px){
   #gateScreen{padding:12px}

@@ -397,30 +397,41 @@ Explanation: Explanation with the logic"
 
         <!-- TYPOGRAPHY -->
         <div class="settings-card">
-          <h3>Typography — default font sizes (px)</h3>
+          <h3>Typography — font sizes (px)</h3>
           <p class="settings-help">
-            Base sizes. Content shrinks further when it does not fit.
+            Independent size for each text element. No upper limit.
+            Content still shrinks to fit the image frame.
           </p>
 
           <div class="form-grid-2">
             <div class="form-group">
               <label for="fsQuestion">Question size</label>
-              <input id="fsQuestion" class="input" type="number" min="12" max="60">
+              <input id="fsQuestion" class="input" type="number" min="6" step="1">
+            </div>
+
+            <div class="form-group">
+              <label for="fsAnswer">Answer (Ans:) size</label>
+              <input id="fsAnswer" class="input" type="number" min="6" step="1">
             </div>
 
             <div class="form-group">
               <label for="fsOption">Option size</label>
-              <input id="fsOption" class="input" type="number" min="10" max="40">
-            </div>
-
-            <div class="form-group">
-              <label for="fsAnswer">Answer size</label>
-              <input id="fsAnswer" class="input" type="number" min="12" max="48">
+              <input id="fsOption" class="input" type="number" min="6" step="1">
             </div>
 
             <div class="form-group">
               <label for="fsExplanation">Explanation size</label>
-              <input id="fsExplanation" class="input" type="number" min="10" max="40">
+              <input id="fsExplanation" class="input" type="number" min="6" step="1">
+            </div>
+
+            <div class="form-group">
+              <label for="fsBrand">Brand size</label>
+              <input id="fsBrand" class="input" type="number" min="6" step="1">
+            </div>
+
+            <div class="form-group">
+              <label for="fsSubject">Subject / ID / footer size</label>
+              <input id="fsSubject" class="input" type="number" min="6" step="1">
             </div>
           </div>
         </div>

@@ -1,112 +1,156 @@
 (function (global) {
   'use strict';
+
   const $ = id => document.getElementById(id);
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
+  let pinValue = '';
+  let failCount = 0;
+  const MAX_ATTEMPTS = 5;
+  const MAX_LENGTH = 12;
 
-  let pin = '';
-
-  function renderDots() {
-    const el = $('pinDisplay');
-    el.innerHTML = '';
-    const max = Math.min(pin.length, 12);
-    for (let i = 0; i < max; i++) {
-      const d = document.createElement('span');
-      d.className = 'pin-dot filled';
-      el.appendChild(d);
-    }
-  }
-
-  function shake() {
-    const el = $('pinDisplay');
-    el.classList.remove('shake');
-    void el.offsetWidth;
-    el.classList.add('shake');
-  }
-
-  function setMsg(text, cls) {
-    const m = $('gateMsg');
-    m.textContent = text || '';
-    m.className = 'gate-msg' + (cls ? ' ' + cls : '');
-  }
-
-  function buildKeypad() {
-    const keypad = $('keypad');
-    keypad.innerHTML = '';
-    const digits = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    digits.forEach(d => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'key-btn';
-      b.textContent = String(d);
-      b.addEventListener('click', () => press(String(d)));
-      keypad.appendChild(b);
-    });
-    const row = document.createElement('div');
-    row.className = 'keypad-last-row';
-    const clear = document.createElement('button');
-    clear.type = 'button';
-    clear.className = 'key-btn key-clear';
-    clear.textContent = 'Clear';
-    clear.addEventListener('click', () => { pin = ''; renderDots(); setMsg(''); });
-    row.appendChild(clear);
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'key-btn key-back';
-    back.textContent = 'Delete';
-    back.addEventListener('click', () => { pin = pin.slice(0, -1); renderDots(); setMsg(''); });
-    row.appendChild(back);
-    keypad.appendChild(row);
-  }
-
-  function press(d) {
-    pin += d;
-    if (pin.length > 12) pin = pin.slice(0, 12);
-    renderDots();
-    setMsg('');
-    if (pin.length >= 4) tryUnlock();
-  }
-
-  function tryUnlock() {
+  function getExpectedPassword() {
     const cfg = PKStore.loadCfg();
-    if (pin === String(cfg.password)) {
-      setMsg('Unlocked.', 'success');
-      setTimeout(() => {
-        PKStore.setSession();
-        global.PKApp.showWorkspace();
-      }, 260);
-    } else if (pin.length >= String(cfg.password).length) {
-      shake();
-      setMsg('Incorrect password. Try again.');
-      setTimeout(() => { pin = ''; renderDots(); }, 400);
+    return String(cfg?.password || '');
+  }
+
+  function updateDisplay() {
+    const el = $('workspace-pin-input');
+    if (el) el.value = pinValue;
+  }
+
+  function setMessage(text, type) {
+    const el = $('workspace-pin-message');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.remove('error', 'success');
+    if (type) el.classList.add(type);
+  }
+
+  function setLockout(text) {
+    const el = $('workspace-pin-lockout');
+    if (!el) return;
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
+
+  function shakePanel() {
+    const panel = $('workspace-pin-panel');
+    if (!panel) return;
+    panel.classList.remove('shake');
+    void panel.offsetWidth;
+    panel.classList.add('shake');
+  }
+
+  function pressKey(digit) {
+    if (failCount >= MAX_ATTEMPTS) return;
+    if (pinValue.length >= MAX_LENGTH) return;
+    pinValue += String(digit);
+    updateDisplay();
+    const m = $('workspace-pin-message');
+    if (m && m.textContent) setMessage('', null);
+  }
+
+  function backspace() {
+    pinValue = pinValue.slice(0, -1);
+    updateDisplay();
+  }
+
+  function clearPin() {
+    pinValue = '';
+    updateDisplay();
+    const m = $('workspace-pin-message');
+    if (m && m.textContent) setMessage('', null);
+  }
+
+  function submit() {
+    const expected = getExpectedPassword();
+
+    if (!expected) {
+      setMessage('No password configured. Contact the administrator.', 'error');
+      return;
     }
-  }
 
-  function openGate() {
-    pin = '';
-    renderDots();
-    setMsg('');
-    buildKeypad();
-    $('introScreen').hidden = true;
-    $('gateScreen').hidden = false;
-  }
+    if (!pinValue) {
+      setMessage('Enter your PIN first.', 'error');
+      return;
+    }
 
-  function closeGate() {
-    $('gateScreen').hidden = true;
-    $('introScreen').hidden = false;
+    if (pinValue === expected) {
+      setMessage('Unlocked.', 'success');
+      try {
+        if (typeof PKStore.saveSession === 'function') PKStore.saveSession();
+      } catch (e) { /* ignore */ }
+      setTimeout(() => {
+        if (global.PKApp && typeof global.PKApp.showWorkspace === 'function') {
+          global.PKApp.showWorkspace();
+        }
+      }, 150);
+      return;
+    }
+
+    failCount++;
+    shakePanel();
+
+    if (failCount >= MAX_ATTEMPTS) {
+      setMessage('Incorrect PIN.', 'error');
+      setLockout('Too many failed attempts. Reload the page to try again.');
+      const keypad = $('workspace-pin-keypad');
+      if (keypad) {
+        keypad.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      }
+      const submitBtn = $('workspace-pin-submit');
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+
+    const remaining = MAX_ATTEMPTS - failCount;
+    setMessage(
+      'Incorrect PIN. ' + remaining + ' attempt' + (remaining === 1 ? '' : 's') + ' remaining.',
+      'error'
+    );
+    pinValue = '';
+    updateDisplay();
   }
 
   function init() {
-    $('goToWorkspace').addEventListener('click', openGate);
-    $('gateBack').addEventListener('click', closeGate);
+    const keypad = $('workspace-pin-keypad');
+    if (!keypad) return;
+
+    keypad.querySelectorAll('button[data-pin-key]').forEach(btn => {
+      btn.addEventListener('click', () => pressKey(btn.dataset.pinKey));
+    });
+
+    const clearBtn = $('workspace-pin-clear');
+    if (clearBtn) clearBtn.addEventListener('click', clearPin);
+
+    const backBtn = $('workspace-pin-backspace');
+    if (backBtn) backBtn.addEventListener('click', backspace);
+
+    const submitBtn = $('workspace-pin-submit');
+    if (submitBtn) submitBtn.addEventListener('click', submit);
+
+    document.addEventListener('keydown', e => {
+      const gate = $('gateScreen');
+      if (!gate || gate.hidden) return;
+
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        pressKey(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        backspace();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        submit();
+      } else if (e.key === 'Escape') {
+        clearPin();
+      }
+    });
+
+    updateDisplay();
+    setMessage('', null);
+    setLockout('');
   }
 
-  global.PKGate = { init, openGate, closeGate };
+  global.PKGate = { init };
 })(window);

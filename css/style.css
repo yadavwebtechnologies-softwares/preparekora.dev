@@ -259,17 +259,21 @@ input[type="color"].color-picker {
   background: var(--surface);
 }
 
-/* Text alignment — justify (force full-width, including last line) */
+/* Text alignment — justify applies ONLY to question text */
 .poster[data-align="justify"] .text,
-.poster[data-align="justify"] .ans-text,
-.poster[data-align="justify"] .q-text,
-.poster[data-align="justify"] .opt > div:last-child,
-.poster[data-align="justify"] .exp-text {
+.poster[data-align="justify"] .q-text {
   text-align: justify;
   text-align-last: justify;
   text-justify: inter-word;
   word-spacing: normal;
   overflow-wrap: break-word;
+}
+
+/* Answer, option, explanation remain left-aligned in justify mode */
+.poster[data-align="justify"] .ans-text,
+.poster[data-align="justify"] .opt > div:last-child,
+.poster[data-align="justify"] .exp-text {
+  text-align: left;
 }
 .poster[data-align="center"] .text,
 .poster[data-align="center"] .ans-text,

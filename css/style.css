@@ -57,19 +57,19 @@ code{background:var(--surface-2);padding:1px 6px;border-radius:4px;font-family:u
 .btn-full{width:100%}
 
 /* ===== GATE ===== */
-#gateScreen{background:var(--bg);align-items:center;justify-content:center;padding:24px}
-.gate-wrap{position:relative;width:100%;max-width:400px}
+#gateScreen{background:var(--bg);align-items:center;justify-content:center;padding:clamp(12px,3vw,24px);min-height:100vh;min-height:100dvh}
+.gate-wrap{position:relative;width:100%;max-width:min(400px,100%)}
 .gate-back{position:absolute;left:-2px;top:-42px;font-size:13px;color:var(--muted);font-weight:600;padding:6px 10px;border-radius:var(--radius-sm)}
 .gate-back:hover{color:var(--text);background:var(--surface-2)}
-.gate-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 24px;box-shadow:var(--shadow-md);text-align:center}
+.gate-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:clamp(20px,5vw,32px) clamp(16px,4.5vw,24px);box-shadow:var(--shadow-md);text-align:center}
 .gate-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--surface-2);color:var(--text);margin-bottom:16px}
 .gate-title{font-size:19px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}
 .gate-sub{font-size:13px;color:var(--muted);margin-bottom:22px}
 .pin-display{display:flex;justify-content:center;gap:8px;min-height:20px;margin-bottom:20px;flex-wrap:wrap}
-.pin-dot{width:12px;height:12px;border-radius:50%;background:var(--border-strong);transition:background .1s}
+.pin-dot{width:clamp(10px,2.5vw,14px);height:clamp(10px,2.5vw,14px);border-radius:50%;background:var(--border-strong);transition:background .1s}
 .pin-dot.filled{background:var(--accent)}
-.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.key-btn{aspect-ratio:1.2;font-size:22px;font-weight:600;background:var(--surface-2);border-radius:12px;display:flex;align-items:center;justify-content:center;transition:background .1s,transform .05s;min-height:56px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.6vw,10px);margin-bottom:clamp(10px,2.5vw,16px)}
+.key-btn{aspect-ratio:1.2;font-size:clamp(18px,5vw,24px);font-weight:600;background:var(--surface-2);border-radius:clamp(8px,2vw,12px);display:flex;align-items:center;justify-content:center;transition:background .1s,transform .05s;min-height:clamp(46px,11vw,58px);padding:0 4px}
 .key-btn:hover:not(:disabled){background:var(--border)}
 .key-btn:active:not(:disabled){transform:scale(.96)}
 .keypad-last-row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -250,4 +250,41 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;font-family:inher
 .poster[data-lang="as"] .opt > div:last-child,
 .poster[data-lang="as"] .exp-text {
   font-family: var(--font-as);
+}
+/* Colour pickers in settings */
+input[type="color"].color-picker {
+  height: 42px;
+  padding: 4px;
+  cursor: pointer;
+  background: var(--surface);
+}
+
+/* ===== LOGIN PIN — RESPONSIVE ===== */
+@media (max-width:380px){
+  #gateScreen{padding:12px}
+  .gate-wrap{max-width:100%}
+  .gate-card{padding:20px 14px;border-radius:14px}
+  .gate-icon{width:44px;height:44px;margin-bottom:12px}
+  .gate-title{font-size:17px}
+  .gate-sub{font-size:12px;margin-bottom:16px}
+  .pin-display{gap:6px;margin-bottom:16px}
+  .keypad{gap:6px;margin-bottom:12px}
+  .key-btn{border-radius:10px;font-size:20px;min-height:46px}
+  .gate-back{top:-36px;font-size:12px;padding:4px 8px}
+}
+
+@media (max-height:620px) and (orientation:landscape){
+  #gateScreen{padding:8px}
+  .gate-wrap{max-width:min(520px,100%)}
+  .gate-card{padding:14px 20px}
+  .gate-icon{display:none}
+  .gate-title{font-size:15px;margin-bottom:2px}
+  .gate-sub{display:none}
+  .pin-display{margin-bottom:8px;min-height:14px}
+  .pin-dot{width:10px;height:10px}
+  .keypad{gap:6px;margin-bottom:8px}
+  .key-btn{min-height:34px;aspect-ratio:auto;font-size:16px;border-radius:8px}
+  .gate-msg{min-height:14px;margin-bottom:6px}
+  .gate-hint{display:none}
+  .gate-back{top:-30px}
 }

@@ -288,3 +288,140 @@ input[type="color"].color-picker {
   .gate-hint{display:none}
   .gate-back{top:-30px}
 }
+
+/* ===== REDESIGNED WORKSPACE PIN PANEL ===== */
+
+.workspace-pin-panel{
+  width:min(100%,420px);
+  padding:25px;
+  margin:20px auto 30px;
+  text-align:left;
+}
+
+.gate-panel-heading{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:20px;
+}
+
+.gate-panel-heading .gate-icon{
+  width:46px;height:46px;
+  margin-bottom:0;
+  flex-shrink:0;
+  display:grid;place-items:center;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface-2);
+  color:var(--text);
+}
+
+.gate-panel-text{min-width:0}
+.gate-panel-text .gate-title{
+  font-size:17px;font-weight:700;letter-spacing:-.3px;
+  margin-bottom:2px;text-align:left;
+}
+.gate-panel-text .gate-sub{
+  font-size:12.5px;color:var(--muted);
+  margin-bottom:0;text-align:left;
+}
+
+.pin-display-field{
+  display:flex;flex-direction:column;gap:6px;
+  margin-bottom:17px;
+}
+.pin-display-field > span{
+  font-size:11.5px;font-weight:700;
+  color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;
+}
+
+#workspace-pin-input{
+  width:100%;min-height:49px;padding:0 14px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  text-align:center;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:21px;font-weight:750;
+  letter-spacing:8px;color:var(--text);
+  cursor:default;
+}
+#workspace-pin-input:focus{
+  border-color:var(--border-strong);
+  box-shadow:none;outline:none;
+}
+
+.workspace-pin-keypad{
+  width:min(100%,285px);
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin:0 auto 19px;
+}
+.workspace-pin-keypad button{
+  min-width:0;min-height:55px;
+  display:flex;align-items:center;justify-content:center;
+  padding:5px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  color:var(--text);
+  font-size:18px;font-weight:700;
+  cursor:pointer;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.workspace-pin-keypad button:hover{
+  background:var(--surface-2);
+  border-color:var(--border-strong);
+}
+.workspace-pin-keypad button:active{
+  transform:scale(.96);
+  background:var(--surface-2);
+}
+.workspace-pin-keypad button.keypad-action{
+  background:var(--surface-2);
+  color:var(--text-2);
+  font-size:11px;font-weight:700;
+}
+.workspace-pin-keypad button:disabled{
+  opacity:.45;cursor:not-allowed;transform:none;
+}
+
+#workspace-pin-submit{width:100%;min-height:44px}
+
+#workspace-pin-message,
+#workspace-pin-lockout{
+  margin:12px 0 0;
+  text-align:center;
+}
+#workspace-pin-lockout{color:var(--danger);font-weight:650}
+
+.workspace-pin-panel.shake{animation:shake .3s}
+
+@media (max-width:760px){
+  .workspace-pin-panel{padding:18px}
+}
+@media (max-width:560px){
+  .workspace-pin-keypad{gap:8px}
+  .workspace-pin-keypad button{min-height:52px}
+}
+@media (max-width:370px){
+  .workspace-pin-panel{padding:14px 12px}
+  .workspace-pin-keypad{gap:6px}
+  .workspace-pin-keypad button{min-height:48px}
+}
+@media (max-height:620px) and (orientation:landscape){
+  .workspace-pin-panel{padding:12px 18px;margin:8px auto}
+  .gate-panel-heading{margin-bottom:10px}
+  .gate-panel-heading .gate-icon{width:36px;height:36px}
+  .pin-display-field{margin-bottom:10px}
+  #workspace-pin-input{min-height:40px;font-size:18px;letter-spacing:6px}
+  .workspace-pin-keypad{gap:6px;margin-bottom:10px}
+  .workspace-pin-keypad button{min-height:36px;font-size:15px}
+  #workspace-pin-submit{min-height:36px}
+  .gate-hint{display:none}
+}

@@ -143,10 +143,23 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;font-family:inher
   width:1080px;height:1350px;
   background:var(--paper);color:var(--ink);
   font-family:'Inter',system-ui,-apple-system,sans-serif;
-  padding:56px 64px;display:flex;flex-direction:column;
+  padding:0.5rem;display:flex;flex-direction:column;
   position:relative;border-radius:8px;overflow:hidden;
-  border:var(--poster-border-w,1px) solid var(--border-strong);
+  border:0;
 }
+
+.poster-inner{
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;flex-direction:column;
+  padding:56px 64px;
+  background:var(--paper);
+  border:var(--poster-border-w,1px) solid var(--border-strong);
+  border-radius:6px;
+  overflow:hidden;
+}
+
+.poster[data-border="off"] .poster-inner{border:0}
 .poster .header{display:flex;justify-content:space-between;align-items:center;padding-bottom:24px;border-bottom:1px solid var(--line);flex:0 0 auto;gap:20px}
 .poster .h-brand{font-size:var(--fs-h);font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .poster .h-brand .dotin{color:var(--muted);font-weight:600}
@@ -261,7 +274,7 @@ input[type="color"].color-picker {
 }
 
 /* Poster border toggle */
-.poster[data-border="off"]{border:0}
+/* handled by .poster[data-border="off"] .poster-inner above */
 
 /* Text alignment — justify applies ONLY to question text */
 .poster[data-align="justify"] .text,

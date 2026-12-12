@@ -260,6 +260,9 @@ input[type="color"].color-picker {
   background: var(--surface);
 }
 
+/* Poster border toggle */
+.poster[data-border="off"]{border:0}
+
 /* Text alignment — justify applies ONLY to question text */
 .poster[data-align="justify"] .text,
 .poster[data-align="justify"] .q-text {

@@ -424,7 +424,9 @@
     const langAttr = d.language === 'as' ? ' data-lang="as"' : ' data-lang="en"';
 
     return `<div class="poster"${langAttr} data-type="${d.type}" data-ratio="${d.ratio}">
-      ${header}${body}${footer}
+      <div class="poster-inner">
+        ${header}${body}${footer}
+      </div>
     </div>`;
   }
 

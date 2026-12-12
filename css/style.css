@@ -145,7 +145,7 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;font-family:inher
   font-family:'Inter',system-ui,-apple-system,sans-serif;
   padding:56px 64px;display:flex;flex-direction:column;
   position:relative;border-radius:8px;overflow:hidden;
-  border:1px solid var(--border-strong);
+  border:var(--poster-border-w,1px) solid var(--border-strong);
 }
 .poster .header{display:flex;justify-content:space-between;align-items:center;padding-bottom:24px;border-bottom:1px solid var(--line);flex:0 0 auto;gap:20px}
 .poster .h-brand{font-size:var(--fs-h);font-weight:800;letter-spacing:-.03em;white-space:nowrap}

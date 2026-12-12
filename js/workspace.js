@@ -477,6 +477,19 @@
       ? c.typography.posterBorderWidth
       : 1;
     p.style.setProperty('--poster-border-w', (bw > 0 ? bw : 0) + 'px');
+
+    const bc = (c.typography && c.typography.posterBorderColor) || '#d1d6dc';
+    p.style.setProperty('--poster-border-color', bc);
+
+    const bm = (c.typography && Number.isFinite(c.typography.posterBorderMargin))
+      ? c.typography.posterBorderMargin
+      : 8;
+    p.style.setProperty('--poster-border-margin', (bm >= 0 ? bm : 0) + 'px');
+
+    const br = (c.typography && Number.isFinite(c.typography.posterBorderRadius))
+      ? c.typography.posterBorderRadius
+      : 6;
+    p.style.setProperty('--poster-radius', (br >= 0 ? br : 0) + 'px');
   }
 
   // ===== DYNAMIC CONTENT FITTING =====
@@ -846,6 +859,24 @@
       $('setPosterBorderWidth').value = bw;
     }
 
+    if ($('setPosterBorderColor')) {
+      $('setPosterBorderColor').value = cfg.typography.posterBorderColor || '#d1d6dc';
+    }
+
+    if ($('setPosterBorderMargin')) {
+      const bm = Number.isFinite(cfg.typography.posterBorderMargin)
+        ? cfg.typography.posterBorderMargin
+        : 8;
+      $('setPosterBorderMargin').value = bm;
+    }
+
+    if ($('setPosterBorderRadius')) {
+      const br = Number.isFinite(cfg.typography.posterBorderRadius)
+        ? cfg.typography.posterBorderRadius
+        : 6;
+      $('setPosterBorderRadius').value = br;
+    }
+
     const colors = cfg.typography.colors || {};
     
     if ($('colorQuestion'))    $('colorQuestion').value    = colors.question    || '#0f172a';
@@ -1161,6 +1192,41 @@
         const c = PKStore.loadCfg();
         const n = Number(borderWidthInput.value);
         c.typography.posterBorderWidth = Number.isFinite(n) && n >= 0 ? n : 1;
+        PKStore.saveCfg(c);
+        renderPreview();
+      });
+    }
+
+    // ---- POSTER BORDER COLOUR ----
+    const borderColorInput = $('setPosterBorderColor');
+    if (borderColorInput) {
+      borderColorInput.addEventListener('input', () => {
+        const c = PKStore.loadCfg();
+        c.typography.posterBorderColor = borderColorInput.value;
+        PKStore.saveCfg(c);
+        renderPreview();
+      });
+    }
+
+    // ---- POSTER BORDER MARGIN ----
+    const borderMarginInput = $('setPosterBorderMargin');
+    if (borderMarginInput) {
+      borderMarginInput.addEventListener('change', () => {
+        const c = PKStore.loadCfg();
+        const n = Number(borderMarginInput.value);
+        c.typography.posterBorderMargin = Number.isFinite(n) && n >= 0 ? n : 8;
+        PKStore.saveCfg(c);
+        renderPreview();
+      });
+    }
+
+    // ---- POSTER BORDER RADIUS ----
+    const borderRadiusInput = $('setPosterBorderRadius');
+    if (borderRadiusInput) {
+      borderRadiusInput.addEventListener('change', () => {
+        const c = PKStore.loadCfg();
+        const n = Number(borderRadiusInput.value);
+        c.typography.posterBorderRadius = Number.isFinite(n) && n >= 0 ? n : 6;
         PKStore.saveCfg(c);
         renderPreview();
       });

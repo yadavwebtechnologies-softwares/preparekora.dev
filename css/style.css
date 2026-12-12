@@ -143,7 +143,7 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;font-family:inher
   width:1080px;height:1350px;
   background:var(--paper);color:var(--ink);
   font-family:'Inter',system-ui,-apple-system,sans-serif;
-  padding:0.5rem;display:flex;flex-direction:column;
+  padding:var(--poster-border-margin,8px);display:flex;flex-direction:column;
   position:relative;border-radius:8px;overflow:hidden;
   border:0;
 }
@@ -154,8 +154,8 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;font-family:inher
   display:flex;flex-direction:column;
   padding:56px 64px;
   background:var(--paper);
-  border:var(--poster-border-w,1px) solid var(--border-strong);
-  border-radius:6px;
+  border:var(--poster-border-w,1px) solid var(--poster-border-color,var(--border-strong));
+  border-radius:var(--poster-radius,6px);
   overflow:hidden;
 }
 

@@ -466,6 +466,15 @@
     setColor('--color-o', colors.option);
     setColor('--color-e', colors.explanation);
     setColor('--color-support', colors.support);
+
+    const border = (c.typography && c.typography.posterBorder) || 'on';
+    if (border === 'off') p.setAttribute('data-border', 'off');
+    else p.removeAttribute('data-border');
+
+    const bw = (c.typography && Number.isFinite(c.typography.posterBorderWidth))
+      ? c.typography.posterBorderWidth
+      : 1;
+    p.style.setProperty('--poster-border-w', (bw > 0 ? bw : 0) + 'px');
   }
 
   // ===== DYNAMIC CONTENT FITTING =====
@@ -824,7 +833,19 @@
       $('setTextAlign').value = cfg.typography.textAlign || 'left';
     }
 
+    if ($('setPosterBorder')) {
+      $('setPosterBorder').value = cfg.typography.posterBorder || 'on';
+    }
+
+    if ($('setPosterBorderWidth')) {
+      const bw = Number.isFinite(cfg.typography.posterBorderWidth)
+        ? cfg.typography.posterBorderWidth
+        : 1;
+      $('setPosterBorderWidth').value = bw;
+    }
+
     const colors = cfg.typography.colors || {};
+    
     if ($('colorQuestion'))    $('colorQuestion').value    = colors.question    || '#0f172a';
     if ($('colorAnswer'))      $('colorAnswer').value      = colors.answer      || '#0f172a';
     if ($('colorOption'))      $('colorOption').value      = colors.option      || '#334155';
@@ -1116,6 +1137,29 @@
         delete c.typography.textAlign;
         PKStore.saveCfg(c);
         renderSettings();
+        renderPreview();
+      });
+    }
+
+    // ---- POSTER BORDER TOGGLE ----
+    const borderSelect = $('setPosterBorder');
+    if (borderSelect) {
+      borderSelect.addEventListener('change', () => {
+        const c = PKStore.loadCfg();
+        c.typography.posterBorder = borderSelect.value === 'off' ? 'off' : 'on';
+        PKStore.saveCfg(c);
+        renderPreview();
+      });
+    }
+
+    // ---- POSTER BORDER WIDTH ----
+    const borderWidthInput = $('setPosterBorderWidth');
+    if (borderWidthInput) {
+      borderWidthInput.addEventListener('change', () => {
+        const c = PKStore.loadCfg();
+        const n = Number(borderWidthInput.value);
+        c.typography.posterBorderWidth = Number.isFinite(n) && n >= 0 ? n : 1;
+        PKStore.saveCfg(c);
         renderPreview();
       });
     }

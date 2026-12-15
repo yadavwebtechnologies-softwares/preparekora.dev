@@ -2,17 +2,18 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const state = { questionType: 'direct', ratio: '4:3', language: 'en' };
+  const state = { questionType: 'direct', ratio: '4:5', language: 'en' };
 
   const RATIO_DIMS = {
     '1:1': { w: 1080, h: 1080 },
     '4:3': { w: 1440, h: 1080 },
     '3:4': { w: 1080, h: 1440 },
     '16:9': { w: 1920, h: 1080 },
-    '9:16': { w: 1080, h: 1920 }
+    '9:16': { w: 1080, h: 1920 },
+    '4:5': { w: 1080, h: 1350 }
   };
 
-  const RATIO_ORDER = ['1:1', '4:3', '3:4', '16:9', '9:16'];
+  const RATIO_ORDER = ['1:1', '4:3', '3:4', '16:9', '9:16', '4:5'];
   const DEFAULT_CAPACITY = 5;
 
   function getCapacity(cfg, ratio) {

@@ -390,7 +390,7 @@
             <div class="text">${esc(q.question)}</div>
           </div>
           <div class="row">
-            <div class="marker">Ans</div>
+            <div class="marker marker-ans">Ans</div>
             <div class="ans-text">${esc(q.answer)}</div>
           </div>
         </div>`;

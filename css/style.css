@@ -170,7 +170,8 @@ textarea.input{resize:vertical;min-height:64px;line-height:1.5;font-family:inher
 .poster[data-type="options"] .item{gap:30px}
 .poster .item:first-child{padding-top:12px}
 .poster .row{display:flex;align-items:flex-start;gap:24px}
-.poster .marker{flex:0 0 36px;font-size:24px;font-weight:800;color:var(--ink);line-height:1.4;margin-top:2px}
+.poster .marker{flex:0 0 36px;font-size:var(--fs-q);font-weight:800;color:var(--color-q,var(--ink));line-height:1.4;margin-top:2px}
+.poster .marker-ans{font-size:var(--fs-a);color:var(--color-a,var(--ink))}
 .poster .text{flex:1;font-size:var(--fs-q);font-weight:600;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
 .poster .ans-text{font-weight:700;font-size:var(--fs-a);color:var(--ink);line-height:1.45;flex:1;overflow-wrap:anywhere}
 .poster .q-row{display:flex;align-items:flex-start;gap:24px}
@@ -276,14 +277,20 @@ input[type="color"].color-picker {
 /* Poster border toggle */
 /* handled by .poster[data-border="off"] .poster-inner above */
 
-/* Text alignment — justify applies ONLY to question text */
+/* Text alignment — justify applies ONLY to question text.
+   First line justified; subsequent wrapped lines left-aligned.
+   Single-line questions stretch fully (text-align-last: justify). */
 .poster[data-align="justify"] .text,
 .poster[data-align="justify"] .q-text {
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.poster[data-align="justify"] .text::first-line,
+.poster[data-align="justify"] .q-text::first-line {
   text-align: justify;
   text-align-last: justify;
   text-justify: inter-word;
-  word-spacing: normal;
-  overflow-wrap: break-word;
 }
 
 /* Answer, option, explanation remain left-aligned in justify mode */
